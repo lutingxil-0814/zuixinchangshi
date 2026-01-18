@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史抉择模拟器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5efe6;
+            color: #333;
+            line-height: 1.6;
+            background-image: linear-gradient(to bottom, #f5efe6 0%, #e8dfd0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #8b4513;
+            color: #f5efe6;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23a0522d' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 主题选择页面 */
+        .theme-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .theme-card {
+            background-color: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid transparent;
+        }
+        
+        .theme-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            border-color: #8b4513;
+        }
+        
+       .theme-icon {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #8b4513;
+            overflow: hidden;          /* 关键：把多余部分裁掉 */
+            position: relative;
+         }
+		 
+	   .theme-icon img {
+           width: 100%;
+           height: 100%;
+           object-fit: cover;   /* 填满 + 保持比例，多余裁剪 */
+           object-position: center;
+       }
+        
+        .theme-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .theme-title {
+            font-size: 1.5rem;
+            color: #8b4513;
+            margin-bottom: 10px;
+        }
+        
+        .theme-description {
+            color: #666;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+        
+        .theme-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .theme-stats span {
+            display: flex;
+            align-items: center;
+        }
+        
+        .theme-stats i {
+            margin-right: 5px;
+        }
+        
+        /* 课堂内容 */
+        .classroom {
+            display: none;
+        }
+        
+        .classroom.active {
+            display: block;
+        }
+        
+        .classroom-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn {
+            background-color: #d2691e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background-color: #a0522d;
+            transform: translateX(-3px);
+        }
+        
+        .back-btn i {
+            margin-right: 8px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .timeline-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .interactive-section {
+            flex: 2;
+            min-width: 300px;
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #8b4513;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #d4a76a;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+        }
+        
+        /* 时间线样式优化 - 核心修复：时间不遮挡文字 */
+        .timeline {
+            position: relative;
+            padding-left: 80px; /* 增大左侧内边距，给年份标签预留足够空间 */
+            padding-top: 5px;
+        }
+        
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 20px; /* 时间轴线位置不变 */
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: #d4a76a;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f9f5f0;
+        }
+        
+        .timeline-item:hover {
+            background-color: #f0e6d6;
+            transform: translateX(5px);
+        }
+        
+        .timeline-item.active {
+            background-color: #e8d9c5;
+            border-left: 5px solid #8b4513;
+        }
+        
+        /* 修复核心：年份标签定位优化，彻底避免遮挡 */
+        .timeline-year {
+            position: absolute;
+            left: -70px; /* 向左位移更大，远离内容区 */
+            top: 15px;
+            background-color: #8b4513;
+            color: white;
+            width: 70px;
+            height: 30px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 2;
+            font-size: 0.85rem;
+        }
+        
+        .timeline-content h3 {
+            color: #8b4513;
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+        }
+        
+        .timeline-content p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .decision-scenario {
+            flex-grow: 1;
+            padding: 15px;
+            background-color: #f9f5f0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+        
+        .decision-title {
+            font-size: 1.5rem;
+            color: #8b4513;
+            margin-bottom: 15px;
+        }
+        
+        .decision-description {
+            margin-bottom: 20px;
+            line-height: 1.7;
+            padding: 15px;
+            background-color: #f0e6d6;
+            border-radius: 8px;
+        }
+        
+        .decision-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .decision-option {
+            padding: 15px;
+            border: 2px solid #d4a76a;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: white;
+        }
+        
+        .decision-option:hover {
+            background-color: #f5efe6;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .decision-option.selected {
+            background-color: #e8d9c5;
+            border-color: #8b4513;
+        }
+        
+        .decision-result {
+            padding: 20px;
+            background-color: #f0e6d6;
+            border-radius: 10px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            color: #8b4513;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .toggle-consequence {
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background-color 0.3s;
+        }
+        
+        .toggle-consequence:hover {
+            background-color: #a0522d;
+        }
+        
+        .consequence {
+            color: #d2691e;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: rgba(210, 105, 30, 0.1);
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .consequence.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .historical-fact {
+            background-color: #f0e6d6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #8b4513;
+        }
+        
+        /* 进度条部分 */
+        .progress-section {
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        
+        .progress-title {
+            font-size: 1.5rem;
+            color: #8b4513;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .factions-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .faction {
+            width: 100px;
+            padding: 10px;
+            text-align: center;
+            border-radius: 10px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.5s;
+            position: relative;
+        }
+        
+        .faction.conquered {
+            opacity: 0.6;
+            transform: scale(0.9);
+        }
+        
+        .faction-name {
+            margin-bottom: 5px;
+        }
+        
+        .faction-status {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        
+        /* 事件动画 */
+        .event-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        
+        .event-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .event-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.5s;
+        }
+        
+        .event-modal.show .event-content {
+            transform: scale(1);
+        }
+        
+        .event-title {
+            font-size: 2.2rem;
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+        
+        .event-message {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #8b4513;
+        }
+        
+        .event-description {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .close-modal {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            background-color: #a0522d;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-reset {
+            background-color: #d2691e;
+            margin-left: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #d4a76a;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* 新增：势力对比样式 */
+        .strength-comparison {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .strength-faction {
+            text-align: center;
+        }
+        
+        .faction-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .faction-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .strength-bar-container {
+            width: 200px;
+            height: 20px;
+            background-color: #e8dfd0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .strength-bar {
+            height: 100%;
+            transition: width 0.8s;
+        }
+        
+        .strength-value {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            line-height: 20px;
+        }
+        
+        /* 新增：游戏结束样式 */
+        .game-over {
+            background-color: rgba(139, 69, 19, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .game-over.show {
+            display: block;
+            animation: fadeIn 0.8s;
+        }
+        
+        .game-over-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .game-over-message {
+            margin-bottom: 15px;
+        }
+        
+        /* 新增：最终结果展示样式 */
+        .final-results {
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .final-results.show {
+            display: block;
+            animation: fadeIn 0.8s;
+        }
+        
+        .final-results-title {
+            font-size: 2rem;
+            color: #8b4513;
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #d4a76a;
+        }
+        
+        .final-outcome {
+            background-color: #f9f5f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #8b4513;
+        }
+        
+        .final-outcome-title {
+            font-size: 1.5rem;
+            color: #8b4513;
+            margin-bottom: 15px;
+        }
+        
+        .final-outcome-description {
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+        
+        .choices-summary {
+            margin-top: 25px;
+        }
+        
+        .choices-summary-title {
+            font-size: 1.4rem;
+            color: #8b4513;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #d4a76a;
+        }
+        
+        .choice-item {
+            background-color: #f9f5f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #d4a76a;
+            transition: transform 0.3s;
+        }
+        
+        .choice-item:hover {
+            transform: translateX(5px);
+            background-color: #f0e6d6;
+        }
+        
+        .choice-event {
+            font-weight: bold;
+            color: #8b4513;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .choice-selected {
+            margin-bottom: 8px;
+            padding: 8px;
+            background-color: rgba(139, 69, 19, 0.1);
+            border-radius: 5px;
+        }
+        
+        .choice-impact {
+            font-size: 0.9rem;
+            color: #666;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .impact-chu, .impact-han {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .impact-chu {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .impact-han {
+            background-color: rgba(74, 144, 226, 0.1);
+            color: #4a90e2;
+        }
+        
+        .final-strength {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f9f5f0;
+            border-radius: 10px;
+        }
+        
+        .strength-final {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #8b4513;
+            margin: 0 15px;
+        }
+        
+        .final-actions {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #d4a76a;
+        }
+        
+        /* 隐藏势力变化提示 */
+        .strength-change {
+            display: none !important;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .decision-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline {
+                padding-left: 70px;
+            }
+            
+            .timeline-year {
+                left: -65px;
+                width: 65px;
+                font-size: 0.8rem;
+            }
+            
+            .theme-selection {
+                grid-template-columns: 1fr;
+            }
+            
+            .strength-comparison {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .final-strength {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .choice-impact {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 事件动画模态框 -->
+    <div class="event-modal" id="event-modal">
+        <div class="event-content">
+            <h2 class="event-title" id="event-title"></h2>
+            <div class="event-message" id="event-message"></div>
+            <div class="event-description" id="event-description"></div>
+            <button class="close-modal" id="close-modal">继续征程</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- 主题选择页面 -->
+        <div id="theme-selection-page">
+            <header>
+                <h1><i class="fas fa-history"></i> 历史抉择模拟器</h1>
+                <p class="subtitle">亲历历史关键时刻，你的选择改变历史走向</p>
+            </header>
+            
+            <div class="theme-selection">
+                <div class="theme-card" id="qin-unification">
+                    <div class="theme-icon">
+                      <!--    <i class="fas fa-crown"></i>   -->
+					  <img src="qin.jpg" alt="秦">
+                    </div>
+                    <div class="theme-content">
+                        <h3 class="theme-title">秦统一六国</h3>
+                        <p class="theme-description">征服模式：通过正确选择逐步征服六国，完成统一大业</p>
+                        <div class="theme-stats">
+                            <span><i class="fas fa-chess-board"></i> 征服模式</span>
+                            <span><i class="fas fa-tasks"></i> 8个关键决策</span>
+                            <span><i class="fas fa-flag-checkered"></i> 统一目标</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="theme-card" id="chu-han-contention">
+                    <div class="theme-icon">
+                                          <!--    <i class="fas fa-chess-knight"></i> -->
+						<img src="han.jpg" alt="汉">			  
+                    </div>
+                    <div class="theme-content">
+                        <h3 class="theme-title">楚汉争霸</h3>
+                        <p class="theme-description">势力平衡模式：你的选择影响楚汉势力对比，导向不同历史结局</p>
+                        <div class="theme-stats">
+                            <span><i class="fas fa-balance-scale"></i> 势力平衡</span>
+                            <span><i class="fas fa-tasks"></i> 5个关键决策</span>
+                            <span><i class="fas fa-map-signs"></i> 多结局导向</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <p>© 2026 历史抉择模拟器 | 亲历历史，体验抉择，理解兴衰</p>
+            </div>
+        </div>
+        
+        <!-- 秦统一六国课堂 -->
+        <div class="classroom" id="qin-classroom">
+            <div class="classroom-header">
+                <button class="back-btn" id="back-from-qin"><i class="fas fa-arrow-left"></i> 返回主题选择</button>
+                <h2 class="section-title"><i class="fas fa-crown"></i> 秦统一六国 - 征服模式</h2>
+            </div>
+            
+            <div class="main-content">
+                <div class="timeline-section">
+                    <h3 class="section-title"><i class="fas fa-history"></i> 统一时间线</h3>
+                    <div class="timeline" id="qin-timeline">
+                        <!-- 时间线内容由JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="interactive-section">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> 历史抉择模拟</h3>
+                    <div class="decision-scenario" id="qin-scenario-container">
+                        <!-- 决策场景内容由JavaScript动态生成 -->
+                    </div>
+                    
+                    <div class="decision-result" id="qin-result-container"></div>
+                    
+                    <!-- 继续前进按钮放在决策结果之后，历史知识点之前 -->
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <button class="btn" id="qin-next-btn"><i class="fas fa-forward"></i> 继续前进</button>
+                        <button class="btn btn-reset" id="qin-reset-btn"><i class="fas fa-redo"></i> 重新开始</button>
+                    </div>
+                    
+                    <div class="historical-fact" id="qin-fact-container">
+                        <!-- 历史知识点内容由JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="progress-section">
+                <h3 class="progress-title"><i class="fas fa-chart-line"></i> 秦国统一进程</h3>
+                <div class="factions-container" id="qin-kingdoms-container">
+                    <!-- 六国状态由JavaScript动态生成 -->
+                </div>
+                <div style="text-align: center;">
+                    <div id="qin-progress-text">当前统一进度：0/6</div>
+                    <div style="margin-top: 10px; height: 20px; background-color: #f0e6d6; border-radius: 10px; overflow: hidden;">
+                        <div id="qin-progress-bar" style="height: 100%; width: 0%; background-color: #8b4513; transition: width 1s;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 楚汉争霸课堂 -->
+        <div class="classroom" id="chu-han-classroom">
+            <div class="classroom-header">
+                <button class="back-btn" id="back-from-chu-han"><i class="fas fa-arrow-left"></i> 返回主题选择</button>
+                <h2 class="section-title"><i class="fas fa-chess-knight"></i> 楚汉争霸 - 势力平衡模式</h2>
+            </div>
+            
+            <div class="main-content">
+                <div class="timeline-section">
+                    <h3 class="section-title"><i class="fas fa-history"></i> 争霸时间线</h3>
+                    <div class="timeline" id="chu-han-timeline">
+                        <!-- 时间线内容由JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="interactive-section">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> 历史抉择模拟</h3>
+                    
+                    <!-- 楚汉势力对比 -->
+                    <div class="strength-comparison" id="chu-han-strength-container">
+                        <!-- 势力对比由JavaScript动态生成 -->
+                    </div>
+                    
+                    <!-- 游戏结束提示 -->
+                    <div class="game-over" id="chu-han-game-over">
+                        <div class="game-over-title" id="chu-han-game-over-title"></div>
+                        <div class="game-over-message" id="chu-han-game-over-message"></div>
+                        <button class="btn" id="chu-han-restart-btn"><i class="fas fa-redo"></i> 重新开始</button>
+                    </div>
+                    
+                    <!-- 最终结果展示 -->
+                    <div class="final-results" id="chu-han-final-results">
+                        <h2 class="final-results-title">楚汉争霸最终结果</h2>
+                        
+                        <div class="final-outcome">
+                            <h3 class="final-outcome-title" id="final-outcome-title"></h3>
+                            <div class="final-outcome-description" id="final-outcome-description"></div>
+                        </div>
+                        
+                        <div class="final-strength">
+                            <div class="strength-faction">
+                                <div class="faction-icon" style="color: #e74c3c;"><i class="fas fa-crown"></i></div>
+                                <div class="faction-name">西楚</div>
+                                <div class="faction-value" id="final-chu-strength">0</div>
+                            </div>
+                            <div class="strength-final">最终势力对比</div>
+                            <div class="strength-faction">
+                                <div class="faction-icon" style="color: #4a90e2;"><i class="fas fa-flag"></i></div>
+                                <div class="faction-name">汉</div>
+                                <div class="faction-value" id="final-han-strength">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="choices-summary">
+                            <h3 class="choices-summary-title">你的决策回顾</h3>
+                            <div id="choices-summary-container">
+                                <!-- 决策回顾由JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <div class="final-actions">
+                            <button class="btn" id="view-timeline-btn"><i class="fas fa-history"></i> 查看时间线</button>
+                            <button class="btn btn-reset" id="play-again-btn"><i class="fas fa-redo"></i> 重新开始</button>
+                        </div>
+                    </div>
+                    
+                    <div class="decision-scenario" id="chu-han-scenario-container">
+                        <!-- 决策场景内容由JavaScript动态生成 -->
+                    </div>
+                    
+                    <div class="decision-result" id="chu-han-result-container"></div>
+                    
+                    <!-- 继续前进按钮放在决策结果之后，历史知识点之前 -->
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <button class="btn" id="chu-han-next-btn"><i class="fas fa-forward"></i> 继续前进</button>
+                        <button class="btn btn-reset" id="chu-han-reset-btn"><i class="fas fa-redo"></i> 重新开始</button>
+                    </div>
+                    
+                    <div class="historical-fact" id="chu-han-fact-container">
+                        <!-- 历史知识点内容由JavaScript动态生成 -->
+                    </div>
+                    
+                    <!-- 势力变化提示（已隐藏） -->
+                    <div class="strength-change" id="chu-han-strength-change">
+                        <!-- 国力变化内容由JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer" id="classroom-footer" style="display: none;">
+            <p>© 2026 历史抉择模拟器 | 设计目标：通过历史模拟体验加深对历史的理解</p>
+            <p>秦统一六国：征服模式 | 楚汉争霸：势力平衡模式</p>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentTheme = null;
+        let showConsequence = false; // 默认隐藏后果
+
+        // DOM元素
+        const themeSelectionPage = document.getElementById('theme-selection-page');
+        const qinClassroom = document.getElementById('qin-classroom');
+        const chuHanClassroom = document.getElementById('chu-han-classroom');
+        const classroomFooter = document.getElementById('classroom-footer');
+        
+        // 主题卡片
+        const qinThemeCard = document.getElementById('qin-unification');
+        const chuHanThemeCard = document.getElementById('chu-han-contention');
+        
+        // 返回按钮
+        const backFromQinBtn = document.getElementById('back-from-qin');
+        const backFromChuHanBtn = document.getElementById('back-from-chu-han');
+
+        // 秦统一六国数据 - 更新了时间线事件名称
+        const qinHistoricalEvents = [
+            {
+                year: "前356年",
+                title: "商鞅变法",
+                description: "秦孝公任用商鞅，实行变法，富国强兵",
+                scenario: "你作为秦孝公，面对国内旧贵族反对变法的巨大压力，需要决定如何推进变法。",
+                options: [
+                    {
+                        text: "采用渐进式改革，减少贵族阻力",
+                        consequence: "变法缓慢推进，秦国国力增长有限，可能错过统一机遇",
+                        historicalFact: "实际上，商鞅采用了激进彻底的变法，不顾贵族反对，确立了严苛的法律和军功爵制，使秦国迅速强大。"
+                    },
+                    {
+                        text: "坚决彻底变法，严惩反对者",
+                        consequence: "变法迅速见效，秦国国力大增，但商鞅本人最终被旧贵族报复",
+                        historicalFact: "商鞅变法确实极为彻底，连太子犯法也追究其老师责任。变法使秦国迅速强大，但商鞅最终被车裂。"
+                    },
+                    {
+                        text: "平衡新旧势力，采取折中方案",
+                        consequence: "变法取得一定成效，但未能彻底改变秦国积弊",
+                        historicalFact: "历史上没有折中方案，商鞅变法以彻底性著称，确立了秦国的法治基础和军国主义体制。"
+                    }
+                ],
+                correctChoice: 1,
+                conqueredKingdom: null
+            },
+            {
+                year: "前260年",
+                title: "长平之战",
+                description: "秦赵决战，白起坑杀赵卒四十万",
+                scenario: "你作为秦将白起，面对赵军统帅赵括的进攻，需要决定如何应对。",
+                options: [
+                    {
+                        text: "诱敌深入，包围歼灭",
+                        consequence: "全歼赵军主力，赵国元气大伤，为统一奠定基础",
+                        historicalFact: "白起确实采用诱敌深入战术，包围赵军46天，最终坑杀40万降卒，创造了战国时期规模最大的歼灭战。"
+                    },
+                    {
+                        text: "正面决战，击溃赵军",
+                        consequence: "可能击败赵军但无法全歼，赵国仍有反扑能力",
+                        historicalFact: "长平之战中，白起避免正面决战，采用包围战术，最终全歼赵军主力。"
+                    },
+                    {
+                        text: "持久消耗，等待赵军粮尽",
+                        consequence: "可能迫使赵军撤退，但无法重创其主力",
+                        historicalFact: "白起采取了更积极的包围战术，而不是单纯的消耗战。"
+                    }
+                ],
+                correctChoice: 0,
+                conqueredKingdom: null,
+                keyEvent: "长平大捷"
+            },
+            {
+                year: "前278年",
+                title: "攻陷郢都",
+                description: "白起攻破楚国都城，楚国被迫迁都",
+                scenario: "你作为秦将白起，面对楚国都城郢都，需要决定如何进攻。",
+                options: [
+                    {
+                        text: "水陆并进，强攻郢都",
+                        consequence: "可能攻破郢都，但秦军损失较大",
+                        historicalFact: "白起确实攻破了楚国都城郢都，迫使楚国迁都陈，楚国从此一蹶不振。"
+                    },
+                    {
+                        text: "围而不攻，断其粮道",
+                        consequence: "可能迫使楚国投降，但耗时较长",
+                        historicalFact: "白起选择了强攻战术，迅速攻破郢都，展现了秦军强大的战斗力。"
+                    },
+                    {
+                        text: "分化楚国贵族，从内部瓦解",
+                        consequence: "可能减少军事损失，但需要时间",
+                        historicalFact: "秦国主要依靠军事手段而非分化策略来对付楚国。"
+                    }
+                ],
+                correctChoice: 0,
+                conqueredKingdom: null,
+                keyEvent: "攻陷郢都"
+            },
+            {
+                year: "前230年",
+                title: "灭韩之战",
+                description: "内史腾攻韩，俘虏韩王安",
+                scenario: "你作为秦将内史腾，面对最弱小的韩国，需要决定如何攻灭。",
+                options: [
+                    {
+                        text: "直接强攻，速战速决",
+                        consequence: "迅速灭韩，拉开统一序幕",
+                        historicalFact: "内史腾率军攻韩，俘虏韩王安，设置颍川郡，韩国成为六国中第一个被灭的国家。"
+                    },
+                    {
+                        text: "扶植亲秦政权，逐步吞并",
+                        consequence: "减少抵抗，但可能引起其他五国警觉",
+                        historicalFact: "秦国采取了直接武力吞并的策略，迅速灭韩，不给其他诸侯国反应时间。"
+                    },
+                    {
+                        text: "迫使韩国割让土地，削弱其实力",
+                        consequence: "逐步蚕食，但统一进程缓慢",
+                        historicalFact: "秦国在此之前已经多次击败韩国，夺取其土地，最后选择一举灭韩。"
+                    }
+                ],
+                correctChoice: 0,
+                conqueredKingdom: "韩国",
+                conquestTitle: "征服韩国",
+                conquestMessage: "你已灭亡韩国！",
+                conquestDescription: "韩国是战国七雄中最弱小的国家，位于秦国东出的要道上。灭韩是秦国统一战争的第一步。"
+            },
+            {
+                year: "前228年",
+                title: "邯郸之战",
+                description: "王翦攻破邯郸，俘虏赵王迁",
+                scenario: "你作为秦将王翦，面对赵国都城邯郸，需要决定如何攻破。",
+                options: [
+                    {
+                        text: "集中优势兵力，强攻邯郸",
+                        consequence: "迅速攻破邯郸，灭亡赵国",
+                        historicalFact: "王翦在灭赵之战中，先大破赵军，杀其主将赵葱，攻陷邯郸，俘虏赵王迁。"
+                    },
+                    {
+                        text: "使用反间计，使赵国内乱",
+                        consequence: "可能减少秦军伤亡，但需要时间",
+                        historicalFact: "秦灭赵主要依靠军事手段，王翦采取强攻战术攻破邯郸。"
+                    },
+                    {
+                        text: "长期围困，等待城内粮尽",
+                        consequence: "减少伤亡，但耗时较长",
+                        historicalFact: "王翦选择强攻战术，迅速灭亡了赵国。"
+                    }
+                ],
+                correctChoice: 0,
+                conqueredKingdom: "赵国",
+                conquestTitle: "征服赵国",
+                conquestMessage: "你已灭亡赵国！",
+                conquestDescription: "赵国是战国后期军事实力最强的国家之一。长平之战后元气大伤，最终被秦国灭亡。"
+            },
+            {
+                year: "前225年",
+                title: "水淹大梁",
+                description: "王贲引黄河水灌魏都大梁",
+                scenario: "你作为秦将王贲，面对魏国坚固的大梁城，需要决定如何攻破。",
+                options: [
+                    {
+                        text: "引黄河水灌城，迫使魏国投降",
+                        consequence: "迅速攻破大梁，灭亡魏国",
+                        historicalFact: "王贲确实引黄河水灌大梁城，三个月后城破，魏王假投降，魏国灭亡。"
+                    },
+                    {
+                        text: "长期围困，等待城内粮尽",
+                        consequence: "减少平民伤亡，但耗时较长",
+                        historicalFact: "秦国选择水攻，因为长期围困可能给其他诸侯国救援的时间。"
+                    },
+                    {
+                        text: "强攻城池，正面突破",
+                        consequence: "可能损失大量兵力，但速战速决",
+                        historicalFact: "大梁城防坚固，强攻代价太大，秦国选择了水攻。"
+                    }
+                ],
+                correctChoice: 0,
+                conqueredKingdom: "魏国",
+                conquestTitle: "征服魏国",
+                conquestMessage: "你已灭亡魏国！",
+                conquestDescription: "魏国曾是战国初期最强大的国家，但经过多次战败后已衰落。灭魏使秦国控制了中原腹地。"
+            },
+            {
+                year: "前223年",
+                title: "平定楚地",
+                description: "王翦率60万大军灭楚",
+                scenario: "你作为秦将王翦，面对广阔的楚国，需要决定如何进攻。",
+                options: [
+                    {
+                        text: "率60万大军，稳扎稳打",
+                        consequence: "逐步推进，最终灭亡楚国",
+                        historicalFact: "王翦率60万大军攻楚，采取稳扎稳打战术，大败楚军，杀其主将项燕，俘虏楚王负刍。"
+                    },
+                    {
+                        text: "率20万精兵，快速突袭",
+                        consequence: "可能失败，损失惨重",
+                        historicalFact: "李信曾率20万军攻楚失败，后改派王翦率60万大军才成功灭楚。"
+                    },
+                    {
+                        text: "分兵多路，同时进攻",
+                        consequence: "可能分散兵力，被各个击破",
+                        historicalFact: "楚国地域广阔，分兵容易被各个击破，王翦坚持集中优势兵力。"
+                    }
+                ],
+                correctChoice: 0,
+                conqueredKingdom: "楚国",
+                conquestTitle: "征服楚国",
+                conquestMessage: "你已灭亡楚国！",
+                conquestDescription: "楚国是战国时期面积最大的国家，拥有丰富的资源和强大的军事力量。灭楚标志着秦国已基本统一中国。"
+            },
+            {
+                year: "前221年",
+                title: "扫灭燕齐",
+                description: "秦军攻灭燕齐，完成统一",
+                scenario: "在灭亡五国后，你作为秦王嬴政，需要决定如何对付最后的燕国和齐国。",
+                options: [
+                    {
+                        text: "先灭燕，再灭齐",
+                        consequence: "按部就班完成统一大业",
+                        historicalFact: "秦国确实先灭燕，再灭齐，完成了统一大业。"
+                    },
+                    {
+                        text: "同时进攻燕齐两国",
+                        consequence: "加快统一进程，但兵力分散",
+                        historicalFact: "秦国选择逐个击破，先灭燕，再灭齐。"
+                    },
+                    {
+                        text: "劝降齐国，集中兵力攻燕",
+                        consequence: "减少战争损失，但齐国可能反复",
+                        historicalFact: "齐国长期奉行孤立政策，秦灭五国后，齐国已孤立无援，最终不战而降。"
+                    }
+                ],
+                correctChoice: 0,
+                conqueredKingdom: "燕国",
+                additionalConquest: "齐国",
+                conquestTitle: "完成统一",
+                conquestMessage: "你已灭亡燕国和齐国，完成统一大业！",
+                conquestDescription: "燕国是北方诸侯，齐国是东方最富庶的国家。秦灭燕齐，标志着战国时代的终结和中国第一个大一统王朝的建立。"
+            }
+        ];
+
+        // 秦统一六国的国家数据
+        const qinKingdoms = [
+            { name: "韩国", color: "#4a90e2", conquered: false },
+            { name: "赵国", color: "#e74c3c", conquered: false },
+            { name: "魏国", color: "#2ecc71", conquered: false },
+            { name: "楚国", color: "#f39c12", conquered: false },
+            { name: "燕国", color: "#9b59b6", conquered: false },
+            { name: "齐国", color: "#1abc9c", conquered: false }
+        ];
+
+        // 楚汉争霸数据
+        const chuHanHistoricalEvents = [
+            {
+                year: "前207年",
+                title: "巨鹿之战",
+                description: "项羽破釜沉舟，大败秦军主力",
+                scenario: "你作为项羽，面对秦军主力包围巨鹿的危局，需要决定如何应对。",
+                options: [
+                    {
+                        text: "破釜沉舟，决一死战",
+                        consequence: "楚军士气大振，大败秦军，项羽声望大增",
+                        historicalFact: "项羽确实破釜沉舟，以少胜多，大败秦军主力，赢得了巨鹿之战的胜利。",
+                        strengthChange: { chu: 15, han: -5 }
+                    },
+                    {
+                        text: "等待诸侯援军，合力攻秦",
+                        consequence: "错失战机，秦军得到喘息，汉王刘邦趁机发展",
+                        historicalFact: "当时诸侯军畏秦如虎，作壁上观，只有项羽敢于主动出击。",
+                        strengthChange: { chu: -5, han: 10 }
+                    },
+                    {
+                        text: "避开秦军主力，直取咸阳",
+                        consequence: "可能陷入秦军包围，或让刘邦抢先入关",
+                        historicalFact: "刘邦确实选择了避开秦军主力，绕道西进，最终抢先进入咸阳。",
+                        strengthChange: { chu: -10, han: 15 }
+                    }
+                ],
+                keyEvent: "巨鹿大捷"
+            },
+            {
+                year: "前206年",
+                title: "鸿门宴",
+                description: "项羽设宴招待刘邦，范增欲除刘邦",
+                scenario: "你作为项羽，在鸿门宴上面对谋士范增多次暗示要杀刘邦，需要做出决定。",
+                options: [
+                    {
+                        text: "听从范增，在宴上杀死刘邦",
+                        consequence: "除掉最大对手，但可能失信于诸侯",
+                        historicalFact: "项羽犹豫不决，最终放走了刘邦，为日后楚汉争霸埋下祸根。",
+                        strengthChange: { chu: 20, han: -30 }
+                    },
+                    {
+                        text: "放走刘邦，维持诸侯联盟",
+                        consequence: "刘邦得以喘息，未来可能成为心腹大患",
+                        historicalFact: "项羽确实放走了刘邦，这被认为是项羽一生中最大的战略失误之一。",
+                        strengthChange: { chu: -5, han: 10 }
+                    },
+                    {
+                        text: "扣押刘邦，削弱其势力",
+                        consequence: "刘邦势力受损但未亡",
+                        historicalFact: "项羽选择了分封诸侯，封刘邦为汉王，将其限制在偏远地区。",
+                        strengthChange: { chu: 5, han: -10 }
+                    }
+                ],
+                keyEvent: "鸿门宴"
+            },
+            {
+                year: "前205年",
+                title: "彭城之战",
+                description: "项羽以少胜多，大败刘邦联军",
+                scenario: "你作为项羽，得知刘邦趁你攻打齐国时攻占彭城，需要决定如何应对。",
+                options: [
+                    {
+                        text: "立即回师，突袭刘邦联军",
+                        consequence: "以少胜多，大败刘邦",
+                        historicalFact: "项羽确实率精兵三万回师，大败刘邦五十六万联军，创造了军事奇迹。",
+                        strengthChange: { chu: 15, han: -20 }
+                    },
+                    {
+                        text: "先平定齐地，再回师攻打刘邦",
+                        consequence: "刘邦可能在彭城站稳脚跟",
+                        historicalFact: "项羽选择立即回师，取得了彭城之战的辉煌胜利。",
+                        strengthChange: { chu: -5, han: 10 }
+                    },
+                    {
+                        text: "分兵两路，同时应对",
+                        consequence: "兵力分散，可能两头皆失",
+                        historicalFact: "项羽集中优势兵力，以少胜多，体现了其卓越的军事才能。",
+                        strengthChange: { chu: -10, han: 5 }
+                    }
+                ],
+                keyEvent: "彭城大捷"
+            },
+            {
+                year: "前203年",
+                title: "鸿沟议和",
+                description: "楚汉两军对峙，签订鸿沟和约",
+                scenario: "你作为项羽，与刘邦对峙日久，粮草不济，需要决定是否签订和约。",
+                options: [
+                    {
+                        text: "签订和约，引兵东归",
+                        consequence: "刘邦可能背约追击",
+                        historicalFact: "项羽确实与刘邦签订鸿沟和约，但刘邦随后背约追击，最终导致垓下之围。",
+                        strengthChange: { chu: -10, han: 5 }
+                    },
+                    {
+                        text: "拒绝和约，决一死战",
+                        consequence: "可能打破僵局",
+                        historicalFact: "当时楚军粮草不济，士气低落，项羽被迫签订和约。",
+                        strengthChange: { chu: -5, han: -5 }
+                    },
+                    {
+                        text: "假意和约，设伏反击",
+                        consequence: "可能重创汉军",
+                        historicalFact: "项羽选择签订和约东归，给了刘邦可乘之机。",
+                        strengthChange: { chu: 10, han: -15 }
+                    }
+                ],
+                keyEvent: "鸿沟议和"
+            },
+            {
+                year: "前202年",
+                title: "垓下之战",
+                description: "刘邦联合诸侯，围歼项羽",
+                scenario: "你作为项羽，被围困在垓下，四面楚歌，需要决定如何突围。",
+                options: [
+                    {
+                        text: "率精兵突围，返回江东",
+                        consequence: "可能东山再起",
+                        historicalFact: "项羽率八百骑兵突围，但最终在乌江边自刎，结束了楚汉争霸。",
+                        strengthChange: { chu: 5, han: -5 }
+                    },
+                    {
+                        text: "与刘邦谈判，保全实力",
+                        consequence: "可能保存部分力量",
+                        historicalFact: "项羽性格刚烈，宁死不降，最终选择了战斗到底。",
+                        strengthChange: { chu: -10, han: 10 }
+                    },
+                    {
+                        text: "重整军队，决一死战",
+                        consequence: "可能全军覆没",
+                        historicalFact: "项羽确实选择了战斗，最终在乌江边自刎，年仅31岁。",
+                        strengthChange: { chu: -20, han: 5 }
+                    }
+                ],
+                keyEvent: "垓下之围"
+            }
+        ];
+
+        // 楚汉争霸的势力数据（仅保留西楚和汉）
+        const chuHanFactions = [
+            { name: "西楚", color: "#e74c3c", strength: 100, leader: "项羽" },
+            { name: "汉", color: "#4a90e2", strength: 100, leader: "刘邦" }
+        ];
+
+        // 秦统一六国课堂状态
+        let qinCurrentEventIndex = 0;
+        let qinSelectedOption = null;
+        let qinConquestCount = 0;
+        let qinPlayerChoices = [];
+
+        // 楚汉争霸课堂状态
+        let chuHanCurrentEventIndex = 0;
+        let chuHanSelectedOption = null;
+        let chuHanPlayerChoices = [];
+        let chuStrength = 100; // 楚势力初始值
+        let hanStrength = 100; // 汉势力初始值
+        let chuHanGameOver = false;
+
+        // 初始化主题选择
+        function initThemeSelection() {
+            qinThemeCard.addEventListener('click', () => openClassroom('qin'));
+            chuHanThemeCard.addEventListener('click', () => openClassroom('chu-han'));
+            
+            backFromQinBtn.addEventListener('click', () => backToThemeSelection());
+            backFromChuHanBtn.addEventListener('click', () => backToThemeSelection());
+            
+            // 初始化事件模态框
+            const closeModalBtn = document.getElementById('close-modal');
+            const eventModal = document.getElementById('event-modal');
+            
+            closeModalBtn.addEventListener('click', () => {
+                eventModal.classList.remove('show');
+            });
+            
+            eventModal.addEventListener('click', (e) => {
+                if (e.target === eventModal) {
+                    eventModal.classList.remove('show');
+                }
+            });
+        }
+
+        // 打开课堂
+        function openClassroom(theme) {
+            themeSelectionPage.style.display = 'none';
+            classroomFooter.style.display = 'block';
+            currentTheme = theme;
+            
+            if (theme === 'qin') {
+                qinClassroom.classList.add('active');
+                initQinClassroom();
+            } else if (theme === 'chu-han') {
+                chuHanClassroom.classList.add('active');
+                initChuHanClassroom();
+            }
+        }
+
+        // 返回主题选择
+        function backToThemeSelection() {
+            themeSelectionPage.style.display = 'block';
+            classroomFooter.style.display = 'none';
+            
+            qinClassroom.classList.remove('active');
+            chuHanClassroom.classList.remove('active');
+            
+            // 重置当前主题
+            currentTheme = null;
+        }
+
+        // 初始化秦统一六国课堂
+        function initQinClassroom() {
+            // 重置状态
+            qinCurrentEventIndex = 0;
+            qinSelectedOption = null;
+            qinConquestCount = 0;
+            qinPlayerChoices = [];
+            showConsequence = false;
+            
+            // 重置六国状态
+            qinKingdoms.forEach(kingdom => {
+                kingdom.conquered = false;
+            });
+            
+            // 初始化时间线
+            initQinTimeline();
+            
+            // 更新场景
+            updateQinScenario();
+            
+            // 更新六国状态
+            updateQinKingdoms();
+            
+            // 更新进度
+            updateQinProgress();
+            
+            // 绑定事件
+            document.getElementById('qin-next-btn').addEventListener('click', qinNextEvent);
+            document.getElementById('qin-reset-btn').addEventListener('click', resetQinGame);
+        }
+
+        // 初始化秦统一六国时间线
+        function initQinTimeline() {
+            const timelineEl = document.getElementById('qin-timeline');
+            timelineEl.innerHTML = '';
+            
+            qinHistoricalEvents.forEach((event, index) => {
+                const item = document.createElement('div');
+                item.className = `timeline-item ${index === qinCurrentEventIndex ? 'active' : ''}`;
+                item.innerHTML = `
+                    <div class="timeline-year">${event.year}</div>
+                    <div class="timeline-content">
+                        <h3>${event.title}</h3>
+                        <p>${event.description}</p>
+                    </div>
+                `;
+                
+                item.addEventListener('click', () => {
+                    if (index <= qinCurrentEventIndex) {
+                        qinCurrentEventIndex = index;
+                        updateQinScenario();
+                        updateQinTimeline();
+                    }
+                });
+                
+                timelineEl.appendChild(item);
+            });
+        }
+
+        function updateQinTimeline() {
+            const items = document.querySelectorAll('#qin-timeline .timeline-item');
+            items.forEach((item, index) => {
+                item.classList.toggle('active', index === qinCurrentEventIndex);
+                if (index <= qinCurrentEventIndex) {
+                    item.style.opacity = '1';
+                } else {
+                    item.style.opacity = '0.6';
+                }
+            });
+        }
+
+        function updateQinScenario() {
+            const event = qinHistoricalEvents[qinCurrentEventIndex];
+            const scenarioContainer = document.getElementById('qin-scenario-container');
+            
+            scenarioContainer.innerHTML = `
+                <div class="decision-title">${event.year} ${event.title}</div>
+                <div class="decision-description">${event.scenario}</div>
+                <div class="decision-options" id="qin-options-container"></div>
+            `;
+            
+            const optionsContainer = document.getElementById('qin-options-container');
+            event.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = `decision-option ${qinSelectedOption === index ? 'selected' : ''}`;
+                optionEl.innerHTML = option.text;
+                optionEl.addEventListener('click', () => selectQinOption(index));
+                optionsContainer.appendChild(optionEl);
+            });
+            
+            updateQinResultDisplay();
+            updateQinHistoricalFact();
+        }
+
+        function updateQinResultDisplay() {
+            const resultContainer = document.getElementById('qin-result-container');
+            const event = qinHistoricalEvents[qinCurrentEventIndex];
+            
+            if (qinSelectedOption !== null) {
+                const option = event.options[qinSelectedOption];
+                resultContainer.innerHTML = `
+                    <div class="result-title">
+                        <span>你的选择结果</span>
+                        <button class="toggle-consequence" id="qin-toggle-consequence-btn">
+                            ${showConsequence ? '隐藏后果' : '显示后果'}
+                        </button>
+                    </div>
+                    <div class="consequence ${showConsequence ? 'show' : ''}">${option.consequence}</div>
+                    <div class="historical-fact" style="margin-top: 15px;">
+                        <strong>历史事实：</strong> ${option.historicalFact}
+                    </div>
+                `;
+                
+                // 绑定显示/隐藏后果按钮
+                document.getElementById('qin-toggle-consequence-btn').addEventListener('click', toggleQinConsequence);
+            } else {
+                resultContainer.innerHTML = '<p>请从上方选择一个选项</p>';
+            }
+        }
+
+        function selectQinOption(index) {
+            qinSelectedOption = index;
+            
+            // 更新选项样式
+            document.querySelectorAll('#qin-options-container .decision-option').forEach((option, i) => {
+                option.classList.toggle('selected', i === index);
+            });
+            
+            // 更新结果显示
+            updateQinResultDisplay();
+            
+            // 记录玩家选择
+            qinPlayerChoices[qinCurrentEventIndex] = index;
+            
+            // 如果选择正确且该事件有被灭的国家，更新统一进度
+            const event = qinHistoricalEvents[qinCurrentEventIndex];
+            if (index === event.correctChoice && event.conqueredKingdom) {
+                const kingdom = qinKingdoms.find(k => k.name === event.conqueredKingdom);
+                if (kingdom && !kingdom.conquered) {
+                    kingdom.conquered = true;
+                    qinConquestCount++;
+                    updateQinKingdoms();
+                    updateQinProgress();
+                    
+                    // 显示事件动画
+                    showEventAnimation(event.conquestTitle || "关键事件", event.conquestMessage, event.conquestDescription);
+                    
+                    // 如果有额外征服的国家（如燕齐事件）
+                    if (event.additionalConquest) {
+                        const additionalKingdom = qinKingdoms.find(k => k.name === event.additionalConquest);
+                        if (additionalKingdom && !additionalKingdom.conquered) {
+                            additionalKingdom.conquered = true;
+                            qinConquestCount++;
+                            updateQinKingdoms();
+                            updateQinProgress();
+                        }
+                    }
+                }
+            }
+        }
+
+        function toggleQinConsequence() {
+            showConsequence = !showConsequence;
+            const consequenceEl = document.querySelector('#qin-result-container .consequence');
+            const toggleBtn = document.getElementById('qin-toggle-consequence-btn');
+            
+            if (consequenceEl && toggleBtn) {
+                if (showConsequence) {
+                    consequenceEl.classList.add('show');
+                    toggleBtn.textContent = '隐藏后果';
+                } else {
+                    consequenceEl.classList.remove('show');
+                    toggleBtn.textContent = '显示后果';
+                }
+            }
+        }
+
+        function updateQinHistoricalFact() {
+            const event = qinHistoricalEvents[qinCurrentEventIndex];
+            const factContainer = document.getElementById('qin-fact-container');
+            
+            let factContent = '';
+            
+            // 根据事件标题提供不同的历史知识点
+            switch(event.title) {
+                case "商鞅变法":
+                    factContent = "商鞅变法确立了秦国的法治基础，奖励耕战，削弱贵族特权，使秦国从一个边陲小国逐渐强大起来。变法内容包括：废井田开阡陌、实行郡县制、奖励军功、统一度量衡等。";
+                    break;
+                case "长平之战":
+                    factContent = "长平之战是战国时期规模最大、最惨烈的战役之一。秦将白起采用诱敌深入战术，包围赵军46天，最终坑杀40万降卒。此战使赵国元气大伤，奠定了秦国统一的基础。";
+                    break;
+                case "攻陷郢都":
+                    factContent = "白起攻破楚国都城郢都，迫使楚国迁都陈。此战使楚国丧失大片领土，国力严重削弱，再也无力与秦国抗衡。郢都是楚国经营数百年的都城，其陷落象征楚国霸业的终结。";
+                    break;
+                case "灭韩之战":
+                    factContent = "韩国是六国中最弱小的，也是第一个被秦国灭亡的。韩国曾派水工郑国修建郑国渠，意图消耗秦国国力，却反而使关中成为富庶之地，增强了秦国实力。";
+                    break;
+                case "邯郸之战":
+                    factContent = "邯郸之战是秦灭赵的关键战役。王翦在灭赵之战中，先大破赵军，杀其主将赵葱，攻陷邯郸，俘虏赵王迁。赵国公子嘉逃往代地自立为代王，六年后也被秦国所灭。";
+                    break;
+                case "水淹大梁":
+                    factContent = "魏国都城大梁城防坚固，王贲引黄河水灌城，三个月后城破，魏王假投降。魏国曾是战国初期最强大的国家，但经过桂陵、马陵等战役后已衰落，最终被秦国灭亡。";
+                    break;
+                case "平定楚地":
+                    factContent = "楚国是战国时期面积最大的国家，王翦率60万大军攻楚，采取稳扎稳打战术，大败楚军，杀其主将项燕，俘虏楚王负刍。这是中国战争史上首次动用如此大规模的军队。";
+                    break;
+                case "扫灭燕齐":
+                    factContent = "燕国曾派荆轲刺秦失败，加速了秦国的统一进程。齐国长期奉行孤立政策，不援助其他诸侯国，秦灭五国后，齐国已孤立无援，最终不战而降。";
+                    break;
+                default:
+                    factContent = event.description;
+            }
+            
+            factContainer.innerHTML = `
+                <h3><i class="fas fa-book-open"></i> 历史知识点</h3>
+                <p><strong>${event.title}（${event.year}）</strong>：${event.description}</p>
+                <p>${factContent}</p>
+            `;
+        }
+
+        function updateQinKingdoms() {
+            const kingdomsContainer = document.getElementById('qin-kingdoms-container');
+            kingdomsContainer.innerHTML = '';
+            
+            qinKingdoms.forEach(kingdom => {
+                const kingdomEl = document.createElement('div');
+                kingdomEl.className = `faction ${kingdom.conquered ? 'conquered' : ''}`;
+                kingdomEl.style.backgroundColor = kingdom.color;
+                kingdomEl.innerHTML = `
+                    <div class="faction-name">${kingdom.name}</div>
+                    <div class="faction-status">${kingdom.conquered ? '已灭' : '尚存'}</div>
+                `;
+                kingdomsContainer.appendChild(kingdomEl);
+            });
+        }
+
+        function updateQinProgress() {
+            const progressPercentage = (qinConquestCount / 6) * 100;
+            const progressBar = document.getElementById('qin-progress-bar');
+            const progressText = document.getElementById('qin-progress-text');
+            
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `当前统一进度：${qinConquestCount}/6`;
+            
+            // 如果全部征服，显示特殊消息
+            if (qinConquestCount === 6) {
+                progressText.innerHTML = `恭喜！你已完成统一大业！<br>秦始皇建立了中国历史上第一个大一统王朝——秦朝！`;
+            }
+        }
+
+        function qinNextEvent() {
+            if (qinSelectedOption === null) {
+                alert('请先做出选择！');
+                return;
+            }
+            
+            if (qinCurrentEventIndex < qinHistoricalEvents.length - 1) {
+                qinCurrentEventIndex++;
+                qinSelectedOption = null;
+                showConsequence = false; // 重置为隐藏后果
+                updateQinScenario();
+                updateQinTimeline();
+            } else {
+                // 游戏结束
+                let message = "你已经经历了秦统一六国的所有关键决策！\n\n";
+                const correctChoices = qinPlayerChoices.filter((choice, index) => choice === qinHistoricalEvents[index].correctChoice).length;
+                message += `你做出了 ${correctChoices} 个与历史一致的选择（共 ${qinHistoricalEvents.length} 个）。\n\n`;
+                
+                if (qinConquestCount === 6) {
+                    message += "恭喜！在你的决策下，秦国成功统一了六国！";
+                } else {
+                    message += `在你的决策下，秦国征服了 ${qinConquestCount} 个国家（共6个）。`;
+                    message += "\n\n尝试重新开始，看看能否做出更符合历史的决策，完成统一大业！";
+                }
+                
+                alert(message);
+            }
+        }
+
+        function resetQinGame() {
+            if (confirm("确定要重新开始吗？当前进度将丢失。")) {
+                initQinClassroom();
+            }
+        }
+
+        // 初始化楚汉争霸课堂
+        function initChuHanClassroom() {
+            // 重置状态
+            chuHanCurrentEventIndex = 0;
+            chuHanSelectedOption = null;
+            chuHanPlayerChoices = [];
+            chuStrength = 100;
+            hanStrength = 100;
+            chuHanGameOver = false;
+            showConsequence = false;
+            
+            // 隐藏游戏结束提示和最终结果
+            document.getElementById('chu-han-game-over').classList.remove('show');
+            document.getElementById('chu-han-final-results').classList.remove('show');
+            
+            // 显示决策场景和继续按钮
+            document.getElementById('chu-han-scenario-container').style.display = 'block';
+            document.getElementById('chu-han-next-btn').style.display = 'inline-block';
+            
+            // 初始化时间线
+            initChuHanTimeline();
+            
+            // 更新势力对比
+            updateChuHanStrengthDisplay();
+            
+            // 更新场景
+            updateChuHanScenario();
+            
+            // 绑定事件
+            document.getElementById('chu-han-next-btn').addEventListener('click', chuHanNextEvent);
+            document.getElementById('chu-han-reset-btn').addEventListener('click', resetChuHanGame);
+            document.getElementById('chu-han-restart-btn').addEventListener('click', resetChuHanGame);
+            document.getElementById('view-timeline-btn').addEventListener('click', viewTimeline);
+            document.getElementById('play-again-btn').addEventListener('click', resetChuHanGame);
+        }
+
+        function initChuHanTimeline() {
+            const timelineEl = document.getElementById('chu-han-timeline');
+            timelineEl.innerHTML = '';
+            
+            chuHanHistoricalEvents.forEach((event, index) => {
+                const item = document.createElement('div');
+                item.className = `timeline-item ${index === chuHanCurrentEventIndex ? 'active' : ''}`;
+                item.innerHTML = `
+                    <div class="timeline-year">${event.year}</div>
+                    <div class="timeline-content">
+                        <h3>${event.title}</h3>
+                        <p>${event.description}</p>
+                    </div>
+                `;
+                
+                item.addEventListener('click', () => {
+                    if (index <= chuHanCurrentEventIndex && !chuHanGameOver) {
+                        chuHanCurrentEventIndex = index;
+                        updateChuHanScenario();
+                        updateChuHanTimeline();
+                    }
+                });
+                
+                timelineEl.appendChild(item);
+            });
+        }
+
+        function updateChuHanTimeline() {
+            const items = document.querySelectorAll('#chu-han-timeline .timeline-item');
+            items.forEach((item, index) => {
+                item.classList.toggle('active', index === chuHanCurrentEventIndex);
+                if (index <= chuHanCurrentEventIndex) {
+                    item.style.opacity = '1';
+                } else {
+                    item.style.opacity = '0.6';
+                }
+            });
+        }
+
+        function updateChuHanStrengthDisplay() {
+            const strengthContainer = document.getElementById('chu-han-strength-container');
+            
+            // 计算势力条宽度比例
+            const totalStrength = chuStrength + hanStrength;
+            const chuWidth = totalStrength > 0 ? (chuStrength / totalStrength) * 100 : 50;
+            const hanWidth = totalStrength > 0 ? (hanStrength / totalStrength) * 100 : 50;
+            
+            strengthContainer.innerHTML = `
+                <div class="strength-faction">
+                    <div class="faction-icon" style="color: #e74c3c;"><i class="fas fa-crown"></i></div>
+                    <div class="faction-name">西楚</div>
+                    <div class="faction-value">${chuStrength}</div>
+                </div>
+                <div class="strength-bar-container">
+                    <div class="strength-bar" style="width: ${chuWidth}%; background-color: #e74c3c;"></div>
+                    <div class="strength-bar" style="width: ${hanWidth}%; background-color: #4a90e2; margin-left: ${chuWidth}%;"></div>
+                    <div class="strength-value">楚 ${chuStrength} : ${hanStrength} 汉</div>
+                </div>
+                <div class="strength-faction">
+                    <div class="faction-icon" style="color: #4a90e2;"><i class="fas fa-flag"></i></div>
+                    <div class="faction-name">汉</div>
+                    <div class="faction-value">${hanStrength}</div>
+                </div>
+            `;
+        }
+
+        function updateChuHanScenario() {
+            const event = chuHanHistoricalEvents[chuHanCurrentEventIndex];
+            const scenarioContainer = document.getElementById('chu-han-scenario-container');
+            
+            scenarioContainer.innerHTML = `
+                <div class="decision-title">${event.year} ${event.title}</div>
+                <div class="decision-description">${event.scenario}</div>
+                <div class="decision-options" id="chu-han-options-container"></div>
+            `;
+            
+            const optionsContainer = document.getElementById('chu-han-options-container');
+            event.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = `decision-option ${chuHanSelectedOption === index ? 'selected' : ''}`;
+                optionEl.innerHTML = option.text;
+                optionEl.addEventListener('click', () => selectChuHanOption(index));
+                optionsContainer.appendChild(optionEl);
+            });
+            
+            updateChuHanResultDisplay();
+            updateChuHanHistoricalFact();
+        }
+
+        function updateChuHanResultDisplay() {
+            const resultContainer = document.getElementById('chu-han-result-container');
+            const event = chuHanHistoricalEvents[chuHanCurrentEventIndex];
+            
+            if (chuHanSelectedOption !== null) {
+                const option = event.options[chuHanSelectedOption];
+                resultContainer.innerHTML = `
+                    <div class="result-title">
+                        <span>你的选择结果</span>
+                        <button class="toggle-consequence" id="chu-han-toggle-consequence-btn">
+                            ${showConsequence ? '隐藏后果' : '显示后果'}
+                        </button>
+                    </div>
+                    <div class="consequence ${showConsequence ? 'show' : ''}">${option.consequence}</div>
+                    <div class="historical-fact" style="margin-top: 15px;">
+                        <strong>历史事实：</strong> ${option.historicalFact}
+                    </div>
+                `;
+                
+                // 绑定显示/隐藏后果按钮
+                document.getElementById('chu-han-toggle-consequence-btn').addEventListener('click', toggleChuHanConsequence);
+            } else {
+                resultContainer.innerHTML = '<p>请从上方选择一个选项</p>';
+            }
+        }
+
+        function selectChuHanOption(index) {
+            if (chuHanGameOver) return;
+            
+            chuHanSelectedOption = index;
+            
+            // 更新选项样式
+            document.querySelectorAll('#chu-han-options-container .decision-option').forEach((option, i) => {
+                option.classList.toggle('selected', i === index);
+            });
+            
+            // 更新结果显示
+            updateChuHanResultDisplay();
+            
+            // 记录玩家选择
+            chuHanPlayerChoices[chuHanCurrentEventIndex] = index;
+            
+            // 获取势力变化值
+            const chuChange = chuHanHistoricalEvents[chuHanCurrentEventIndex].options[index].strengthChange.chu;
+            const hanChange = chuHanHistoricalEvents[chuHanCurrentEventIndex].options[index].strengthChange.han;
+            
+            // 更新势力值
+            chuStrength += chuChange;
+            hanStrength += hanChange;
+            
+            // 确保势力值不为负数
+            if (chuStrength < 0) chuStrength = 0;
+            if (hanStrength < 0) hanStrength = 0;
+            
+            // 更新势力显示
+            updateChuHanStrengthDisplay();
+            
+            // 检查游戏是否提前结束
+            checkChuHanGameStatus();
+        }
+
+        function checkChuHanGameStatus() {
+            // 检查是否有势力彻底崩溃
+            if (chuStrength <= 0 || hanStrength <= 0) {
+                chuHanGameOver = true;
+                showChuHanGameOver();
+                return;
+            }
+            
+            // 检查是否是最后一个事件
+            if (chuHanCurrentEventIndex === chuHanHistoricalEvents.length - 1 && chuHanSelectedOption !== null) {
+                chuHanGameOver = true;
+                showChuHanFinalResults();
+            }
+        }
+
+        function showChuHanGameOver() {
+            const gameOverEl = document.getElementById('chu-han-game-over');
+            const gameOverTitle = document.getElementById('chu-han-game-over-title');
+            const gameOverMessage = document.getElementById('chu-han-game-over-message');
+            
+            if (chuStrength <= 0) {
+                gameOverTitle.textContent = "西楚覆灭";
+                gameOverMessage.textContent = "项羽势力彻底崩溃，刘邦不战而胜，大汉王朝提前建立！";
+            } else {
+                gameOverTitle.textContent = "大汉崩溃";
+                gameOverMessage.textContent = "刘邦势力彻底崩溃，项羽一统天下，西楚王朝提前建立！";
+            }
+            
+            gameOverEl.classList.add('show');
+            document.getElementById('chu-han-next-btn').style.display = 'none';
+            document.getElementById('chu-han-scenario-container').style.display = 'none';
+        }
+
+        function showChuHanFinalResults() {
+            // 隐藏决策场景，显示最终结果
+            document.getElementById('chu-han-scenario-container').style.display = 'none';
+            document.getElementById('chu-han-next-btn').style.display = 'none';
+            document.getElementById('chu-han-final-results').classList.add('show');
+            
+            // 更新最终势力值
+            document.getElementById('final-chu-strength').textContent = chuStrength;
+            document.getElementById('final-han-strength').textContent = hanStrength;
+            
+            // 确定最终结局
+            const outcomeTitle = document.getElementById('final-outcome-title');
+            const outcomeDescription = document.getElementById('final-outcome-description');
+            
+            if (chuStrength > hanStrength + 30) {
+                outcomeTitle.textContent = "西楚霸王一统天下";
+                outcomeDescription.innerHTML = `
+                    <p>在你的英明决策下，项羽成功击败刘邦，建立了强大的西楚王朝！</p>
+                    <p>项羽延续了霸王的辉煌统治，以勇武和军事才能开创了新的历史篇章。</p>
+                    <p>西楚王朝在项羽的领导下，推行分封制，维持了诸侯联盟的格局，中国历史走向了另一条发展道路。</p>
+                `;
+            } else if (hanStrength > chuStrength + 30) {
+                outcomeTitle.textContent = "大汉王朝建立";
+                outcomeDescription.innerHTML = `
+                    <p>在你的决策影响下，刘邦成功击败项羽，建立了延续四百余年的大汉王朝！</p>
+                    <p>刘邦吸取秦朝灭亡的教训，推行休养生息政策，开创了"文景之治"的盛世。</p>
+                    <p>汉朝成为中国历史上最强盛的王朝之一，奠定了中华文明的基础，"汉族"、"汉字"等称谓皆源于此。</p>
+                `;
+            } else if (Math.abs(chuStrength - hanStrength) <= 20) {
+                outcomeTitle.textContent = "楚汉相持，南北分治";
+                outcomeDescription.innerHTML = `
+                    <p>在你的决策下，楚汉双方势均力敌，最终达成和议，形成南北分治局面。</p>
+                    <p>项羽统治北方，刘邦统治南方，双方以淮河为界，维持了长期的和平对峙。</p>
+                    <p>这种分裂局面持续了数十年，直到下一代君主才重新开启统一战争，中国历史因此发生了重大改变。</p>
+                `;
+            } else {
+                outcomeTitle.textContent = "垓下之围，项羽自刎";
+                outcomeDescription.innerHTML = `
+                    <p>你的决策基本符合历史轨迹，项羽在垓下之战中战败，最终乌江自刎。</p>
+                    <p>刘邦建立了大汉王朝，开启了中国历史上第一个长期稳定的大一统王朝。</p>
+                    <p>汉朝继承了秦朝的郡县制，同时分封诸侯王，形成了"郡国并行"的政治体制，为后世中国政治制度奠定了基础。</p>
+                `;
+            }
+            
+            // 生成决策回顾
+            generateChoicesSummary();
+        }
+
+        function generateChoicesSummary() {
+            const summaryContainer = document.getElementById('choices-summary-container');
+            summaryContainer.innerHTML = '';
+            
+            chuHanHistoricalEvents.forEach((event, index) => {
+                if (chuHanPlayerChoices[index] !== undefined) {
+                    const choiceIndex = chuHanPlayerChoices[index];
+                    const choice = event.options[choiceIndex];
+                    const chuChange = choice.strengthChange.chu;
+                    const hanChange = choice.strengthChange.han;
+                    
+                    const choiceItem = document.createElement('div');
+                    choiceItem.className = 'choice-item';
+                    choiceItem.innerHTML = `
+                        <div class="choice-event">
+                            <span>${event.year} ${event.title}</span>
+                            <span>${event.keyEvent}</span>
+                        </div>
+                        <div class="choice-selected">你的选择：${choice.text}</div>
+                        <div class="choice-impact">
+                            <div class="impact-chu">西楚：${chuChange > 0 ? '+' : ''}${chuChange}</div>
+                            <div class="impact-han">汉：${hanChange > 0 ? '+' : ''}${hanChange}</div>
+                        </div>
+                    `;
+                    
+                    summaryContainer.appendChild(choiceItem);
+                }
+            });
+        }
+
+        function viewTimeline() {
+            // 隐藏最终结果，显示时间线和决策场景
+            document.getElementById('chu-han-final-results').classList.remove('show');
+            document.getElementById('chu-han-scenario-container').style.display = 'block';
+            
+            // 允许玩家查看时间线上的任何事件
+            chuHanCurrentEventIndex = 0;
+            updateChuHanScenario();
+            updateChuHanTimeline();
+        }
+
+        function toggleChuHanConsequence() {
+            showConsequence = !showConsequence;
+            const consequenceEl = document.querySelector('#chu-han-result-container .consequence');
+            const toggleBtn = document.getElementById('chu-han-toggle-consequence-btn');
+            
+            if (consequenceEl && toggleBtn) {
+                if (showConsequence) {
+                    consequenceEl.classList.add('show');
+                    toggleBtn.textContent = '隐藏后果';
+                } else {
+                    consequenceEl.classList.remove('show');
+                    toggleBtn.textContent = '显示后果';
+                }
+            }
+        }
+
+        function updateChuHanHistoricalFact() {
+            const event = chuHanHistoricalEvents[chuHanCurrentEventIndex];
+            const factContainer = document.getElementById('chu-han-fact-container');
+            
+            let factContent = '';
+            
+            // 根据事件标题提供不同的历史知识点
+            switch(event.title) {
+                case "巨鹿之战":
+                    factContent = "巨鹿之战是秦末农民战争中一场决定性战役，项羽破釜沉舟，以少胜多，一举歼灭秦军主力。此战使项羽威震诸侯，成为反秦联军统帅，奠定了他在诸侯中的领导地位。";
+                    break;
+                case "鸿门宴":
+                    factContent = "鸿门宴是中国历史上著名的政治事件，项羽的犹豫不决导致刘邦逃脱，为楚汉争霸埋下伏笔。范增多次暗示项羽杀死刘邦，但项羽顾及名声和诸侯反应，最终放虎归山。";
+                    break;
+                case "彭城之战":
+                    factContent = "彭城之战是项羽军事生涯的巅峰之作，以三万精兵大败刘邦五十六万联军，创造了战争史上的奇迹。此战体现了项羽卓越的军事才能和楚军的强大战斗力。";
+                    break;
+                case "鸿沟议和":
+                    factContent = "鸿沟议和是楚汉相持阶段的产物，双方约定以鸿沟为界，中分天下。但刘邦很快背弃和约，追击东归的项羽，最终导致项羽的失败。";
+                    break;
+                case "垓下之战":
+                    factContent = "垓下之战是楚汉战争的最后一场大战，项羽战败后在乌江自刎，刘邦建立汉朝，开启了四百年的汉朝历史。四面楚歌、霸王别姬等典故都出自这场战役。";
+                    break;
+                default:
+                    factContent = event.description;
+            }
+            
+            factContainer.innerHTML = `
+                <h3><i class="fas fa-book-open"></i> 历史知识点</h3>
+                <p><strong>${event.title}（${event.year}）</strong>：${event.description}</p>
+                <p>${factContent}</p>
+            `;
+        }
+
+        function chuHanNextEvent() {
+            if (chuHanGameOver) return;
+            
+            if (chuHanSelectedOption === null) {
+                alert('请先做出选择！');
+                return;
+            }
+            
+            if (chuHanCurrentEventIndex < chuHanHistoricalEvents.length - 1) {
+                chuHanCurrentEventIndex++;
+                chuHanSelectedOption = null;
+                showConsequence = false;
+                updateChuHanScenario();
+                updateChuHanTimeline();
+            } else {
+                // 触发最终结果展示
+                chuHanGameOver = true;
+                showChuHanFinalResults();
+            }
+        }
+
+        function resetChuHanGame() {
+            if (confirm("确定要重新开始吗？当前进度将丢失。")) {
+                initChuHanClassroom();
+            }
+        }
+        
+        // 显示事件弹窗动画
+        function showEventAnimation(title, message, description) {
+            const eventModal = document.getElementById('event-modal');
+            const eventTitleEl = document.getElementById('event-title');
+            const eventMessageEl = document.getElementById('event-message');
+            const eventDescEl = document.getElementById('event-description');
+            
+            eventTitleEl.textContent = title;
+            eventMessageEl.textContent = message;
+            eventDescEl.textContent = description;
+            
+            eventModal.classList.add('show');
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', initThemeSelection);
+    </script>
+</body>
+</html>
